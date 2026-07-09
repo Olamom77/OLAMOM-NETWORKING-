@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OLAMOM Networking — Café & Document Services</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B0F1A;
+    --ink-2:#121826;
+    --paper:#F6F1E7;
+    --blue:#2E6FF2;
+    --blue-deep:#173B8A;
+    --gold:#D4A24C;
+    --line: rgba(246,241,231,0.18);
+    --muted: rgba(246,241,231,0.62);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{ font-family:'Space Grotesk', sans-serif; letter-spacing:-0.01em; }
+  a{ color:inherit; }
+  .wrap{ max-width:1080px; margin:0 auto; padding:0 24px; }
+
+  /* subtle noise/dot texture */
+  .bg-dots{
+    position:fixed; inset:0; pointer-events:none; z-index:0; opacity:0.35;
+    background-image: radial-gradient(rgba(46,111,242,0.25) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(11,15,26,0.85); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{ display:flex; align-items:center; justify-content:space-between; padding:16px 24px; max-width:1080px; margin:0 auto; }
+  .brand{ display:flex; align-items:center; gap:10px; font-family:'Space Grotesk'; font-weight:700; font-size:1.15rem; }
+  .brand .dot{ width:9px; height:9px; border-radius:50%; background:var(--blue); box-shadow:0 0 12px var(--blue); }
+  .nav-links{ display:flex; gap:28px; font-size:0.92rem; }
+  .nav-links a{ text-decoration:none; color:var(--muted); transition:color .2s; }
+  .nav-links a:hover{ color:var(--paper); }
+  .nav .cta{
+    background:var(--blue); color:#fff; padding:9px 18px; border-radius:100px;
+    font-size:0.88rem; font-weight:600; text-decoration:none; white-space:nowrap;
+  }
+
+  /* HERO */
+  .hero{ position:relative; padding:88px 24px 64px; overflow:hidden; }
+  .hero-inner{ max-width:1080px; margin:0 auto; display:grid; grid-template-columns:1.15fr 0.85fr; gap:48px; align-items:center; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px; font-family:'IBM Plex Mono'; font-size:0.78rem;
+    color:var(--gold); border:1px solid rgba(212,162,76,0.4); padding:6px 12px; border-radius:100px; margin-bottom:22px;
+  }
+  .hero h1{ font-size:clamp(2.4rem, 5vw, 3.6rem); font-weight:700; line-height:1.06; }
+  .hero h1 span{ color:var(--blue); }
+  .hero p.lead{ margin-top:20px; font-size:1.08rem; color:var(--muted); max-width:46ch; }
+  .hero-ctas{ margin-top:32px; display:flex; gap:14px; flex-wrap:wrap; }
+  .btn-primary{
+    background:var(--blue); color:#fff; padding:14px 26px; border-radius:8px; text-decoration:none;
+    font-weight:600; font-size:0.95rem; display:inline-flex; align-items:center; gap:8px;
+    box-shadow:0 8px 24px rgba(46,111,242,0.35); transition:transform .15s;
+  }
+  .btn-primary:hover{ transform:translateY(-2px); }
+  .btn-ghost{
+    border:1px solid var(--line); color:var(--paper); padding:14px 26px; border-radius:8px; text-decoration:none;
+    font-weight:600; font-size:0.95rem;
+  }
+
+  /* Receipt / order-slip signature element */
+  .receipt{
+    background:var(--paper); color:var(--ink); border-radius:4px;
+    box-shadow:0 30px 60px rgba(0,0,0,0.45), 0 0 0 1px rgba(0,0,0,0.05);
+    font-family:'IBM Plex Mono'; position:relative; transform:rotate(1.5deg);
+    padding:26px 22px 20px;
+  }
+  .receipt::before, .receipt::after{
+    content:""; position:absolute; left:0; right:0; height:14px;
+    background:
+      radial-gradient(circle at 8px 50%, var(--ink) 7px, transparent 7.5px) repeat-x;
+    background-size:16px 14px;
+  }
+  .receipt::before{ top:-7px; }
+  .receipt::after{ bottom:-7px; transform:scaleY(-1); }
+  .receipt .r-head{ text-align:center; font-family:'Space Grotesk'; font-weight:700; font-size:1.05rem; letter-spacing:0.04em; }
+  .receipt .r-sub{ text-align:center; font-size:0.72rem; color:#555; margin-top:2px; }
+  .receipt hr{ border:none; border-top:1px dashed #999; margin:14px 0; }
+  .receipt .r-row{ display:flex; justify-content:space-between; font-size:0.82rem; padding:5px 0; }
+  .receipt .r-row .qty{ color:#2E6FF2; margin-right:8px; }
+  .receipt .r-total{ display:flex; justify-content:space-between; font-weight:600; font-size:0.9rem; margin-top:10px; padding-top:10px; border-top:1px solid #ccc; }
+  .receipt .r-foot{ text-align:center; font-size:0.68rem; color:#777; margin-top:14px; letter-spacing:0.05em; }
+
+  /* SERVICES */
+  section{ padding:80px 24px; position:relative; z-index:1; }
+  .section-head{ max-width:640px; margin-bottom:48px; }
+  .section-head .kicker{ font-family:'IBM Plex Mono'; color:var(--blue); font-size:0.8rem; letter-spacing:0.08em; text-transform:uppercase; }
+  .section-head h2{ font-size:clamp(1.8rem,3.4vw,2.4rem); margin-top:10px; }
+  .section-head p{ color:var(--muted); margin-top:12px; }
+
+  .services-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .service-card{ background:var(--ink-2); padding:30px 26px; transition:background .2s; }
+  .service-card:hover{ background:#161f33; }
+  .service-card .num{ font-family:'IBM Plex Mono'; color:var(--gold); font-size:0.78rem; }
+  .service-card h3{ font-size:1.08rem; margin-top:14px; margin-bottom:8px; }
+  .service-card p{ color:var(--muted); font-size:0.9rem; }
+
+  /* HOW IT WORKS */
+  .steps{ display:flex; gap:0; counter-reset:step; border-top:1px solid var(--line); }
+  .step{ flex:1; padding:26px 22px; border-right:1px solid var(--line); position:relative; }
+  .step:last-child{ border-right:none; }
+  .step .tag{ font-family:'IBM Plex Mono'; font-size:0.75rem; color:var(--blue); }
+  .step h3{ font-size:1rem; margin:10px 0 6px; }
+  .step p{ color:var(--muted); font-size:0.88rem; }
+
+  /* CONTACT */
+  .contact{ background:var(--ink-2); border-radius:16px; padding:52px 40px; display:grid; grid-template-columns:1fr 1fr; gap:40px; border:1px solid var(--line); }
+  .contact h2{ font-size:1.9rem; }
+  .contact p.lead{ color:var(--muted); margin-top:12px; max-width:40ch; }
+  .contact-list{ margin-top:26px; display:flex; flex-direction:column; gap:16px; }
+  .contact-item{ display:flex; align-items:center; gap:14px; text-decoration:none; color:var(--paper); }
+  .icon-badge{ width:42px; height:42px; border-radius:50%; background:var(--blue); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .contact-item .label{ font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; }
+  .contact-item .value{ font-weight:600; font-size:1.02rem; }
+  .contact-card-panel{
+    background:var(--paper); color:var(--ink); border-radius:12px; padding:30px; font-family:'IBM Plex Mono';
+  }
+  .contact-card-panel .cp-title{ font-family:'Space Grotesk'; font-weight:700; font-size:1.1rem; }
+  .hours-row{ display:flex; justify-content:space-between; font-size:0.85rem; padding:8px 0; border-bottom:1px dashed #ccc; }
+  .hours-row:last-child{ border-bottom:none; }
+
+  footer{ padding:36px 24px; text-align:center; color:var(--muted); font-size:0.85rem; border-top:1px solid var(--line); }
+  footer .brand-mini{ font-family:'Space Grotesk'; font-weight:700; color:var(--paper); }
+
+  /* WHATSAPP FLOATING BUTTON */
+  .whatsapp-float{
+    position:fixed; right:20px; bottom:20px; z-index:60;
+    background:#25D366; color:#fff; width:56px; height:56px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; text-decoration:none;
+    box-shadow:0 10px 30px rgba(0,0,0,0.4); font-size:1.6rem;
+    transition:transform .15s;
+  }
+  .whatsapp-float:hover{ transform:scale(1.08); }
+  .btn-whatsapp{
+    background:#25D366; color:#fff; padding:14px 26px; border-radius:8px; text-decoration:none;
+    font-weight:600; font-size:0.95rem; display:inline-flex; align-items:center; gap:8px;
+  }
+
+  /* GALLERY */
+  .gallery-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .gallery-tile{
+    aspect-ratio:1/1; border-radius:12px; position:relative; overflow:hidden;
+    display:flex; align-items:flex-end; padding:16px; border:1px solid var(--line);
+  }
+  .gallery-tile .g-icon{ font-size:2.1rem; }
+  .gallery-tile .g-label{
+    position:absolute; bottom:14px; left:16px; font-family:'IBM Plex Mono'; font-size:0.72rem;
+    color:var(--paper); letter-spacing:0.03em;
+  }
+  .gallery-tile.g1{ background:linear-gradient(145deg,#3a2417,#1c130c); }
+  .gallery-tile.g2{ background:linear-gradient(145deg,#173B8A,#0B0F1A); }
+  .gallery-tile.g3{ background:linear-gradient(145deg,#4a3418,#1c130c); }
+  .gallery-tile.g4{ background:linear-gradient(145deg,#2E6FF2,#0B0F1A); }
+  .gallery-note{ margin-top:18px; font-size:0.82rem; color:var(--muted); }
+
+  /* PRICING */
+  .pricing-table{ border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .price-row{
+    display:flex; justify-content:space-between; align-items:center; padding:18px 26px;
+    border-bottom:1px solid var(--line); background:var(--ink-2);
+  }
+  .price-row:last-child{ border-bottom:none; }
+  .price-row .p-name{ font-weight:600; font-size:0.98rem; }
+  .price-row .p-desc{ color:var(--muted); font-size:0.82rem; margin-top:3px; }
+  .price-row .p-amount{ font-family:'IBM Plex Mono'; color:var(--gold); font-size:1rem; white-space:nowrap; padding-left:16px; }
+  .pricing-note{ margin-top:16px; font-size:0.82rem; color:var(--muted); }
+
+  /* MAP */
+  .map-wrap{ display:grid; grid-template-columns:1fr 1fr; gap:0; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  .map-info{ background:var(--ink-2); padding:40px; display:flex; flex-direction:column; justify-content:center; }
+  .map-info h3{ font-size:1.3rem; margin-bottom:10px; }
+  .map-info p{ color:var(--muted); margin-bottom:20px; }
+  .map-frame{ min-height:320px; border:none; width:100%; height:100%; filter:grayscale(0.3) contrast(1.05); }
+
+  @media (max-width:860px){
+    .gallery-grid{ grid-template-columns:repeat(2,1fr); }
+    .map-wrap{ grid-template-columns:1fr; }
+    .map-frame{ min-height:260px; }
+    .hero-inner{ grid-template-columns:1fr; }
+    .services-grid{ grid-template-columns:1fr; }
+    .steps{ flex-direction:column; }
+    .step{ border-right:none; border-bottom:1px solid var(--line); }
+    .contact{ grid-template-columns:1fr; padding:32px 22px; }
+    .nav-links{ display:none; }
+    .receipt{ transform:none; }
+  }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; scroll-behavior:auto !important; } }
+</style>
+</head>
+<body>
+<div class="bg-dots"></div>
+
+<header>
+  <div class="nav">
+    <div class="brand"><span class="dot"></span>OLAMOM <span style="color:var(--blue)">NETWORKING</span></div>
+    <nav class="nav-links">
+      <a href="#services">Services</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#location">Location</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="cta" href="tel:07068932877">Call now</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">☕ CAFÉ &amp; DOCUMENT DESK</div>
+      <h1>Coffee brewing. <br>Documents <span>printing.</span><br>One counter.</h1>
+      <p class="lead">OLAMOM Networking is the café-and-print stop for students and job seekers — bring your assignment, your CV, or your next registration form, and walk out with it done.</p>
+      <div class="hero-ctas">
+        <a class="btn-whatsapp" href="https://wa.me/2347068932877?text=Hi%20OLAMOM%20Networking%2C%20I%27d%20like%20to%20know%20more%20about%20your%20services" target="_blank" rel="noopener">💬 WhatsApp us</a>
+        <a class="btn-ghost" href="#services">See services</a>
+      </div>
+    </div>
+
+    <div class="receipt">
+      <div class="r-head">OLAMOM NETWORKING</div>
+      <div class="r-sub">CAFÉ SERVICES · ORDER SLIP</div>
+      <hr>
+      <div class="r-row"><span><span class="qty">1x</span>Assignments</span><span>done</span></div>
+      <div class="r-row"><span><span class="qty">1x</span>Technical reports</span><span>done</span></div>
+      <div class="r-row"><span><span class="qty">1x</span>Online registration</span><span>done</span></div>
+      <div class="r-row"><span><span class="qty">1x</span>Research assistance</span><span>done</span></div>
+      <div class="r-row"><span><span class="qty">1x</span>CV assistance</span><span>done</span></div>
+      <div class="r-row"><span><span class="qty">1x</span>Document printing</span><span>done</span></div>
+      <div class="r-total"><span>+ much more</span><span>✓</span></div>
+      <div class="r-foot">THANK YOU — COME AGAIN</div>
+    </div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">What we do</div>
+      <h2>Café services, built for deadlines</h2>
+      <p>Grab a coffee while we handle the paperwork. Everything on this list is done on-site, while you wait.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card"><div class="num">01</div><h3>Assignments</h3><p>Typing, formatting and printing for coursework, on your schedule.</p></div>
+      <div class="service-card"><div class="num">02</div><h3>Technical reports</h3><p>Clean layout and formatting for lab, project and industrial reports.</p></div>
+      <div class="service-card"><div class="num">03</div><h3>Online registration</h3><p>JAMB, WAEC, exams and portal forms — filled correctly the first time.</p></div>
+      <div class="service-card"><div class="num">04</div><h3>Research assistance</h3><p>Help finding sources, structuring, and polishing academic work.</p></div>
+      <div class="service-card"><div class="num">05</div><h3>CV assistance</h3><p>CVs and cover letters that read well and print sharp.</p></div>
+      <div class="service-card"><div class="num">06</div><h3>Document printing</h3><p>Fast, high-quality printing, scanning and copying — any quantity.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="gallery">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Take a look</div>
+      <h2>Around the counter</h2>
+      <p>A quick look at the space — swap these tiles for your own photos anytime.</p>
+    </div>
+    <div class="gallery-grid">
+      <div class="gallery-tile g1"><span class="g-icon">☕</span><span class="g-label">Café counter</span></div>
+      <div class="gallery-tile g2"><span class="g-icon">🖨️</span><span class="g-label">Print &amp; scan desk</span></div>
+      <div class="gallery-tile g3"><span class="g-icon">📄</span><span class="g-label">Document prep</span></div>
+      <div class="gallery-tile g4"><span class="g-icon">💻</span><span class="g-label">Workstations</span></div>
+    </div>
+    <p class="gallery-note">Placeholder tiles for now — send real photos of the shop and I'll drop them in.</p>
+  </div>
+</section>
+
+<section id="pricing" style="padding-top:0;">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Pricing</div>
+      <h2>Simple, upfront rates</h2>
+      <p>Sample pricing below — update these once you confirm your actual rates.</p>
+    </div>
+    <div class="pricing-table">
+      <div class="price-row"><div><div class="p-name">Document printing (B&amp;W)</div><div class="p-desc">Per page</div></div><div class="p-amount">₦50</div></div>
+      <div class="price-row"><div><div class="p-name">Document printing (Colour)</div><div class="p-desc">Per page</div></div><div class="p-amount">₦150</div></div>
+      <div class="price-row"><div><div class="p-name">Scanning</div><div class="p-desc">Per page</div></div><div class="p-amount">₦50</div></div>
+      <div class="price-row"><div><div class="p-name">Assignment / report typing</div><div class="p-desc">Per page, formatted</div></div><div class="p-amount">from ₦100</div></div>
+      <div class="price-row"><div><div class="p-name">CV / cover letter</div><div class="p-desc">Written &amp; formatted</div></div><div class="p-amount">from ₦1,000</div></div>
+      <div class="price-row"><div><div class="p-name">Online registration</div><div class="p-desc">JAMB, WAEC, portals</div></div><div class="p-amount">from ₦500</div></div>
+    </div>
+    <p class="pricing-note">Prices shown are placeholders — tell me your real rates and I'll update the table.</p>
+  </div>
+</section>
+
+<section id="location" style="padding-top:0;">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Find us</div>
+      <h2>Come say hello</h2>
+    </div>
+    <div class="map-wrap">
+      <div class="map-info">
+        <h3>Visit the desk</h3>
+        <p>Map centred on a placeholder pin — share your exact address and I'll update it to your real location.</p>
+        <a class="btn-primary" href="https://www.google.com/maps/search/?api=1&query=OLAMOM+Networking" target="_blank" rel="noopener">📍 Get directions</a>
+      </div>
+      <iframe class="map-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        src="https://maps.google.com/maps?q=OLAMOM%20Networking&t=&z=14&ie=UTF8&iwloc=&output=embed">
+      </iframe>
+    </div>
+  </div>
+</section>
+
+<section id="how" style="padding-top:0;">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">How it works</div>
+      <h2>Three steps, no waiting around</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="tag">Step 1</div><h3>Call or walk in</h3><p>Tell us what you need — assignment, form, or a print job.</p></div>
+      <div class="step"><div class="tag">Step 2</div><h3>Grab a coffee</h3><p>We get to work while you relax with something warm.</p></div>
+      <div class="step"><div class="tag">Step 3</div><h3>Walk out done</h3><p>Printed, formatted, and ready — usually within minutes.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="contact">
+      <div>
+        <h2>Let's get it done</h2>
+        <p class="lead">Call, or send us an email — Abdulmalik Abdulgafar and the team are ready to help.</p>
+        <div class="contact-list">
+          <a class="contact-item" href="tel:07068932877">
+            <div class="icon-badge">📞</div>
+            <div><div class="label">Phone</div><div class="value">07068932877</div></div>
+          </a>
+          <a class="contact-item" href="mailto:abdulmalikabdulgafar46@gmail.com">
+            <div class="icon-badge">✉️</div>
+            <div><div class="label">Email</div><div class="value">abdulmalikabdulgafar46@gmail.com</div></div>
+          </a>
+          <div class="contact-item">
+            <div class="icon-badge">👤</div>
+            <div><div class="label">Contact person</div><div class="value">Abdulmalik Abdulgafar</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="contact-card-panel">
+        <div class="cp-title">Desk hours</div>
+        <div class="hours-row"><span>Mon – Fri</span><span>8:00 – 20:00</span></div>
+        <div class="hours-row"><span>Saturday</span><span>9:00 – 18:00</span></div>
+        <div class="hours-row"><span>Sunday</span><span>Closed</span></div>
+        <div class="hours-row"><span>Walk-in printing</span><span>Anytime open</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="brand-mini">OLAMOM NETWORKING</span> — Café Services · Assignments · Printing · CVs<br>
+  © 2026 Olamom Networking. All rights reserved.
+</footer>
+
+<a class="whatsapp-float" href="https://wa.me/2347068932877?text=Hi%20OLAMOM%20Networking%2C%20I%27d%20like%20to%20know%20more%20about%20your%20services" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">💬</a>
+
+</body>
+</html>
